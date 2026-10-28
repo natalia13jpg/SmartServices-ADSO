@@ -2,6 +2,7 @@ package com.sena.smartservices.controlador;
 
 import com.sena.smartservices.dao.UsuarioDAO;
 import com.sena.smartservices.modelo.Usuario;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,11 @@ public class UsuarioController {
     // El DAO es quien realmente consulta la base de datos MySQL.
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
 
+    // Roles que se pueden elegir al registrarse. "Negocio" corresponde al
+    // comerciante del RF01. "Administrador" no se permite en el registro
+    // público: ese rol se asigna directamente en la base de datos.
+    private static final List<String> ROLES_PERMITIDOS = List.of("Cliente", "Negocio");
+
     // REGISTRO: POST /api/usuarios/registro
     // Recibe los datos del usuario y lo guarda en la base de datos.
     @PostMapping("/registro")
@@ -26,11 +32,17 @@ public class UsuarioController {
             @RequestParam String apellido,
             @RequestParam String usuario,      // el usuario es el correo
             @RequestParam String contrasena,
-            @RequestParam(defaultValue = "") String telefono) {
+            @RequestParam(defaultValue = "") String telefono,
+            @RequestParam(defaultValue = "Cliente") String rol) {
 
-        // Todo usuario nuevo se registra como Cliente y activo.
+        // Se rechaza cualquier rol que no esté permitido.
+        if (!ROLES_PERMITIDOS.contains(rol)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Error: el rol debe ser Cliente o Negocio");
+        }
+
         Usuario nuevo = new Usuario(nombre, apellido, usuario, telefono,
-                contrasena, "Cliente", true);
+                contrasena, rol, true);
 
         if (usuarioDAO.registrar(nuevo)) {
             return ResponseEntity.status(HttpStatus.CREATED)
