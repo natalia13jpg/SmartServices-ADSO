@@ -148,4 +148,22 @@ public class UsuarioDAO {
             return null;
         }
     }
+
+    // 7. CONTROL DE ACCESO: verifica si el usuario existe, está activo y es Administrador.
+    public boolean esAdministrador(int idUsuario) {
+        String sql = "SELECT id_usuario FROM usuarios WHERE id_usuario = ? AND rol = 'Administrador' AND estado = 1";
+
+        try (Connection con = Conexion.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idUsuario);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al verificar administrador: " + e.getMessage());
+            return false;
+        }
+    }
 }
