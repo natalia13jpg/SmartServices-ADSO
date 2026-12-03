@@ -33,3 +33,38 @@ export async function iniciarSesion(correo, contrasena) {
   }
   return { ok: false, mensaje: await respuesta.text() };
 }
+
+// Las siguientes tres funciones son solo para administradores: envían el id de
+// quien hace la petición en el encabezado X-Usuario-Id y la API verifica su rol.
+
+// Listar: GET /api/usuarios
+export async function listarUsuarios(idAdmin) {
+  const respuesta = await fetch(API_URL, {
+    headers: { 'X-Usuario-Id': String(idAdmin) },
+  });
+
+  if (respuesta.ok) {
+    return { ok: true, usuarios: await respuesta.json() };
+  }
+  return { ok: false, mensaje: await respuesta.text() };
+}
+
+// Editar teléfono y rol: PUT /api/usuarios/{id}
+export async function actualizarUsuario(idAdmin, idUsuario, telefono, rol) {
+  const parametros = new URLSearchParams({ telefono, rol });
+
+  const respuesta = await fetch(`${API_URL}/${idUsuario}?${parametros}`, {
+    method: 'PUT',
+    headers: { 'X-Usuario-Id': String(idAdmin) },
+  });
+  return { ok: respuesta.ok, mensaje: await respuesta.text() };
+}
+
+// Eliminar: DELETE /api/usuarios/{id}
+export async function eliminarUsuario(idAdmin, idUsuario) {
+  const respuesta = await fetch(`${API_URL}/${idUsuario}`, {
+    method: 'DELETE',
+    headers: { 'X-Usuario-Id': String(idAdmin) },
+  });
+  return { ok: respuesta.ok, mensaje: await respuesta.text() };
+}

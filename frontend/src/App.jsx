@@ -12,47 +12,12 @@ const rolesRegistro = ['Cliente', 'Negocio'];
 // Roles de la tabla usuarios; se usan al editar un usuario.
 const roles = ['Administrador', 'Cliente', 'Negocio'];
 
-// Usuarios de ejemplo para la pantalla de gestión.
-// Se reemplazarán por los datos reales de la API en el siguiente paso.
-const usuariosEjemplo = [
-  {
-    idUsuario: 1,
-    nombre: 'Laura',
-    apellido: 'Gómez',
-    correo: 'laura.gomez@ejemplo.com',
-    telefono: '3001234567',
-    rol: 'Administrador',
-    estado: true,
-  },
-  {
-    idUsuario: 2,
-    nombre: 'Carlos',
-    apellido: 'Rojas',
-    correo: 'carlos.rojas@ejemplo.com',
-    telefono: '3109876543',
-    rol: 'Negocio',
-    estado: true,
-  },
-  {
-    idUsuario: 3,
-    nombre: 'Marta',
-    apellido: 'Pérez',
-    correo: 'marta.perez@ejemplo.com',
-    telefono: '3201112233',
-    rol: 'Cliente',
-    estado: false,
-  },
-];
-
 function App() {
   // Estado: guarda qué pantalla se está mostrando.
   const [pagina, setPagina] = useState('login');
 
   // Estado: usuario que inició sesión (null si no hay sesión).
   const [sesion, setSesion] = useState(null);
-
-  // Estado: lista de usuarios del sistema (por ahora de ejemplo).
-  const [usuarios, setUsuarios] = useState(usuariosEjemplo);
 
   // Control de acceso: "Usuarios" solo aparece para el Administrador.
   const enlaces = [
@@ -127,7 +92,7 @@ function App() {
       )}
 
       {pagina === 'usuarios' && sesion?.rol === 'Administrador' && (
-        <UsuariosPage usuarios={usuarios} setUsuarios={setUsuarios} roles={roles} />
+        <UsuariosPage idAdmin={sesion.idUsuario} roles={roles} />
       )}
     </>
   );
