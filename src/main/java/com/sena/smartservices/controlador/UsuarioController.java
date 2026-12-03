@@ -2,7 +2,9 @@ package com.sena.smartservices.controlador;
 
 import com.sena.smartservices.dao.UsuarioDAO;
 import com.sena.smartservices.modelo.Usuario;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -53,14 +55,25 @@ public class UsuarioController {
     }
 
     // INICIO DE SESIÓN: POST /api/usuarios/login
-    // Recibe usuario y contraseña y verifica que coincidan con los de la base de datos.
+    // Recibe usuario y contraseña. Si coinciden con la base de datos, responde
+    // con los datos del usuario (sin la contraseña) para que el front-end sepa
+    // quién ingresó y con qué rol.
     @PostMapping("/login")
-    public ResponseEntity<String> login(
+    public ResponseEntity<?> login(
             @RequestParam String usuario,
             @RequestParam String contrasena) {
 
-        if (usuarioDAO.iniciarSesion(usuario, contrasena)) {
-            return ResponseEntity.ok("Autenticación satisfactoria");
+        Usuario encontrado = usuarioDAO.autenticar(usuario, contrasena);
+
+        if (encontrado != null) {
+            Map<String, Object> datos = new LinkedHashMap<>();
+            datos.put("idUsuario", encontrado.getIdUsuario());
+            datos.put("nombre", encontrado.getNombre());
+            datos.put("apellido", encontrado.getApellido());
+            datos.put("correo", encontrado.getCorreo());
+            datos.put("telefono", encontrado.getTelefono());
+            datos.put("rol", encontrado.getRol());
+            return ResponseEntity.ok(datos);
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body("Error en la autenticación: usuario o contraseña incorrectos");

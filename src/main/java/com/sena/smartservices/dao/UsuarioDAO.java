@@ -116,4 +116,36 @@ public class UsuarioDAO {
             return false;
         }
     }
+
+    // 6. LOGIN CON DATOS: igual que iniciarSesion, pero en vez de true/false
+    // devuelve el usuario encontrado (sin la contraseña) o null si no existe.
+    public Usuario autenticar(String correo, String password) {
+        String sql = "SELECT id_usuario, nombre, apellido, correo, telefono, rol, estado "
+                   + "FROM usuarios WHERE correo = ? AND password = ? AND estado = 1";
+
+        try (Connection con = Conexion.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, correo);
+            ps.setString(2, password);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Usuario u = new Usuario();
+                    u.setIdUsuario(rs.getInt("id_usuario"));
+                    u.setNombre(rs.getString("nombre"));
+                    u.setApellido(rs.getString("apellido"));
+                    u.setCorreo(rs.getString("correo"));
+                    u.setTelefono(rs.getString("telefono"));
+                    u.setRol(rs.getString("rol"));
+                    u.setEstado(rs.getBoolean("estado"));
+                    return u;
+                }
+                return null;
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al autenticar: " + e.getMessage());
+            return null;
+        }
+    }
 }
