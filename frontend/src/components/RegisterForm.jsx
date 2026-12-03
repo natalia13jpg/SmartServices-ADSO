@@ -33,7 +33,7 @@ function RegisterForm({ roles, onRegistrar, onIrALogin }) {
   // Revisa los datos y devuelve los errores encontrados.
   function validar() {
     const e = {};
-    if (!datos.nombre.trim()) e.nombre = 'Ingrese su nombre completo';
+    if (datos.nombre.trim().split(/\s+/).length < 2) e.nombre = 'Ingrese nombre y apellido';
     if (!/^\d{7,10}$/.test(datos.telefono)) e.telefono = 'Solo números (7 a 10 dígitos)';
     if (!datos.correo.includes('@')) e.correo = 'Ingrese un correo válido';
     if (datos.rol === 'Negocio' && !datos.negocio.trim()) {
