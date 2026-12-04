@@ -39,7 +39,7 @@ function RegisterForm({ roles, onRegistrar, onIrALogin }) {
     if (datos.rol === 'Negocio' && !datos.negocio.trim()) {
       e.negocio = 'Ingrese el nombre del negocio';
     }
-    if (datos.clave.length < 6) e.clave = 'Mínimo 6 caracteres';
+    if (datos.clave.length < 8) e.clave = 'Mínimo 8 caracteres';
     if (!datos.rol) e.rol = 'Seleccione un rol';
     if (datos.confirmar !== datos.clave) e.confirmar = 'Las contraseñas no coinciden';
     if (!datos.ciudad.trim()) e.ciudad = 'Ingrese su ciudad';

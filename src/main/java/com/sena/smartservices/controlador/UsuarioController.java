@@ -2,6 +2,7 @@ package com.sena.smartservices.controlador;
 
 import com.sena.smartservices.dao.UsuarioDAO;
 import com.sena.smartservices.modelo.Usuario;
+import com.sena.smartservices.validacion.Validaciones;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,7 +40,7 @@ public class UsuarioController {
     private static final String SIN_PERMISO = "Acceso denegado: se requiere rol Administrador";
 
     // REGISTRO: POST /api/usuarios/registro
-    // Recibe los datos del usuario y lo guarda en la base de datos.
+    // Valida los datos y, si son correctos, guarda el usuario en la base de datos.
     @PostMapping("/registro")
     public ResponseEntity<String> registrar(
             @RequestParam String nombre,
@@ -53,6 +54,13 @@ public class UsuarioController {
         if (!ROLES_PERMITIDOS.contains(rol)) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Error: el rol debe ser Cliente o Negocio");
+        }
+
+        // Validación de datos en el backend (RNF06).
+        String errorValidacion = Validaciones.validarRegistro(
+                nombre, apellido, usuario, contrasena, telefono);
+        if (errorValidacion != null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorValidacion);
         }
 
         Usuario nuevo = new Usuario(nombre, apellido, usuario, telefono,
@@ -130,6 +138,10 @@ public class UsuarioController {
         if (!ROLES_VALIDOS.contains(rol)) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Error: el rol debe ser Administrador, Cliente o Negocio");
+        }
+        if (!Validaciones.telefonoValido(telefono)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Error: el teléfono debe tener entre 7 y 10 dígitos");
         }
 
         Usuario cambios = new Usuario();
